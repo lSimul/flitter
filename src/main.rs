@@ -19,18 +19,9 @@ mod view;
 static TARGET_FPS: i32 = 60;
 
 fn main() -> anyhow::Result<()> {
-    let args: Vec<String> = std::env::args().collect();
-    if args.len() != 2 {
-        return Err(anyhow!("Usage: {} <path_to_splits_file>", args[0]));
-    }
-    let path = PathBuf::from(&args[1]);
+    let cfg = Cfg::from_args(std::env::args().collect())?;
 
-    let config_path = PathBuf::from(std::env::var("HOME").unwrap())
-        .join(".config")
-        .join("flitter-timer")
-        .join("config.json");
-
-    let mut timer = Timer::new(&path, &config_path)?;
+    let mut timer = Timer::new(&cfg.path, &cfg.config_path)?;
 
     let target_frame_time = Duration::from_secs_f32(1.0 / (TARGET_FPS as f32));
     let mut frame_time = target_frame_time;
@@ -48,4 +39,31 @@ fn main() -> anyhow::Result<()> {
     }
 
     Ok(())
+}
+
+struct Cfg {
+    path: PathBuf,
+    config_path: PathBuf,
+}
+
+impl Cfg {
+    fn from_args(args: Vec<String>) -> Result<Self, anyhow::Error> {
+        if args.len() < 2 {
+            return Err(anyhow!("Usage: {} <path_to_splits_file>", args[0],));
+        }
+
+        let mut path: Option<PathBuf> = None;
+        for a in args.iter() {
+            path = Some(PathBuf::from(&a));
+        }
+
+        let path = path.ok_or(anyhow!("Usage: {} <path_to_splits_file>", args[0],))?;
+
+        let config_path = PathBuf::from(std::env::var("HOME").unwrap())
+            .join(".config")
+            .join("flitter-timer")
+            .join("config.json");
+
+        Ok(Self { path, config_path })
+    }
 }
