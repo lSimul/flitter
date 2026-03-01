@@ -165,6 +165,10 @@ impl Timer {
         Ok(())
     }
 
+    pub fn next_split(&self) -> Option<String> {
+        Some(self.timer_state.split_file.split_names[self.timer_state.splits.len()].clone())
+    }
+
     fn reset_to_initial_mode(&mut self) {
         self.timer_state.mode = TimerMode::Initial;
         self.timer_state.splits.clear();
