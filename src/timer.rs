@@ -8,7 +8,7 @@ use crossterm::style::Color;
 use device_query::{DeviceQuery, DeviceState, Keycode};
 
 use crate::settings::{self, Action, Settings};
-use crate::split_file::{write_split_file, Gold, PersonalBest, Split};
+use crate::split_file::{Gold, PersonalBest, Split, write_split_file};
 use crate::timer_state::{TimerMode, TimerState};
 use crate::utils::{get_run_summary, parse_color};
 use crate::{rotty::Renderer, split_file::read_split_file, view};
@@ -58,6 +58,10 @@ impl Timer {
             .collect();
         self.prev_keys = global_keys;
 
+        self.apply_actions(actions)
+    }
+
+    pub fn apply_actions(&mut self, actions: Vec<Action>) -> anyhow::Result<bool> {
         for action in actions {
             self.apply_action(action)?;
         }
@@ -188,13 +192,16 @@ impl Timer {
                 let pb_time = pb.splits.last().unwrap().as_ref().unwrap().time;
                 curr_time < pb_time
             }
-            None => true, 
+            None => true,
         };
 
         if should_save {
             let pb = PersonalBest {
                 attempt: self.timer_state.split_file.attempts,
-                splits: splits.iter().map(|s| s.map(|dur| Split { time: dur })).collect(),
+                splits: splits
+                    .iter()
+                    .map(|s| s.map(|dur| Split { time: dur }))
+                    .collect(),
             };
             self.timer_state.split_file.personal_best = Some(pb);
         }
