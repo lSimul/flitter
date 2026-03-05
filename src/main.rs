@@ -140,9 +140,13 @@ impl Cfg {
 
         let mut path: Option<PathBuf> = None;
         let mut poe_log: Option<PathBuf> = None;
+        let mut config_path: Option<PathBuf> = None;
+
         for a in args.iter() {
             if a.starts_with("--poe=") {
                 poe_log = Some(PathBuf::from(a.strip_prefix("--poe=").unwrap()));
+            } else if a.starts_with("--config=") {
+                config_path = Some(PathBuf::from(a.strip_prefix("--config=").unwrap()));
             } else {
                 path = Some(PathBuf::from(&a));
             }
@@ -153,10 +157,14 @@ impl Cfg {
             args[0],
         ))?;
 
-        let config_path = PathBuf::from(std::env::var("HOME").unwrap())
-            .join(".config")
-            .join("flitter-timer")
-            .join("config.json");
+        let config_path = if let Some(c) = config_path {
+            c
+        } else {
+            PathBuf::from(std::env::var("HOME").unwrap())
+                .join(".config")
+                .join("flitter-timer")
+                .join("config.json")
+        };
 
         Ok(Self {
             path,
